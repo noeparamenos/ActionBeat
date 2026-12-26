@@ -1,0 +1,606 @@
+/* El aspecto de la página.
+
+   Cómo se lee: "selector { propiedad: valor; }"
+     button      todas las etiquetas <button>
+     .clip       lo que lleva class="clip"
+     #lista      lo que lleva id="lista"
+     .clip.sel   lo que lleva las dos clases a la vez */
+
+/* Colores: --nombre crea una variable y var(--nombre) la usa. Cámbialos aquí y cambian en todas
+   partes. f fondo, p paneles, p2 botones, l bordes, t texto, s texto suave, a naranja, v azul,
+   r errores. */
+:root {
+  --f: #10161d;
+  --p: #19222c;
+  --p2: #24303d;
+  --l: #334252;
+  --t: #eef3f7;
+  --s: #a3b3c2;
+  --a: #ff9d3c;
+  --v: #5cc8ff;
+  --r: #ff6b6b;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--f);
+  color: var(--t);
+  font:
+    15px/1.45 Ubuntu,
+    system-ui,
+    sans-serif;
+}
+/* ---- Barra de arriba y elementos comunes ---- */
+header {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  padding: 12px 22px;
+  border-bottom: 1px solid var(--l);
+  position: sticky;
+  top: 0;
+  background: var(--f);
+  z-index: 5;
+}
+h1 {
+  font-size: 17px;
+  margin: 0;
+}
+h2 {
+  font-size: 20px;
+  margin: 0 0 4px;
+}
+nav {
+  display: flex;
+  gap: 6px;
+}
+nav[hidden] {
+  display: none;
+}
+#info {
+  margin-left: auto;
+  color: var(--s);
+  font-size: 13px;
+  text-align: right;
+}
+button,
+select {
+  font: inherit;
+  color: var(--t);
+  background: var(--p2);
+  border: 1px solid var(--l);
+  border-radius: 8px;
+  padding: 7px 13px;
+  cursor: pointer;
+}
+button:hover {
+  border-color: var(--s);
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+button:focus-visible,
+select:focus-visible,
+.clip:focus-visible,
+.trozo:focus-visible {
+  outline: 2px solid var(--v);
+  outline-offset: 2px;
+}
+nav button[aria-current="true"] {
+  background: var(--t);
+  color: var(--f);
+}
+.ok {
+  background: var(--a);
+  border-color: var(--a);
+  color: #1b1206;
+  font-weight: 600;
+}
+/* ---- Estructura de las pantallas ---- */
+main {
+  padding: 20px 22px;
+  max-width: 1500px;
+  margin: auto;
+}
+section[hidden] {
+  display: none;
+}
+.sub {
+  color: var(--s);
+  margin: 0 0 16px;
+  max-width: 75ch;
+}
+.fila {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+/* ---- Paso 1: música ---- */
+canvas {
+  width: 100%;
+  height: 170px;
+  background: var(--p);
+  border-radius: 10px;
+  display: block;
+  cursor: pointer;
+}
+#golpe {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--p2);
+}
+#golpe.on {
+  background: var(--a);
+}
+/* ---- Paso 2: clips ---- .dos parte la pantalla en dos columnas */
+.dos {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 20px;
+}
+#lista {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: calc(100vh - 190px);
+  overflow: auto;
+  padding: 3px;
+}
+.clip {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  text-align: left;
+  padding: 6px;
+  background: var(--p);
+}
+.clip.sel {
+  border-color: var(--a);
+}
+.clip img {
+  width: 80px;
+  height: 46px;
+  object-fit: cover;
+  border-radius: 5px;
+  background: var(--p2);
+}
+.clip b {
+  display: block;
+  font-weight: 500;
+  font-size: 13px;
+  word-break: break-all;
+}
+.clip small {
+  color: var(--s);
+}
+.clip .m {
+  color: var(--a);
+}
+video {
+  width: 100%;
+  background: #000;
+  border-radius: 10px;
+  display: block;
+}
+/* .caja es el marco negro de un vídeo. Dentro de ella, 100cqw y 100cqh son su ancho y su alto. */
+.caja {
+  container-type: size;
+  overflow: hidden;
+  position: relative;
+  background: #000;
+  border-radius: 10px;
+}
+#cajaVisor {
+  height: 56vh;
+}
+/* --g es el giro del clip; lo pone orienta(), en clips.js */
+.caja video {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 100cqw;
+  height: 100cqh;
+  object-fit: contain;
+  border-radius: 0;
+  background: none;
+  transform: translate(-50%, -50%) rotate(var(--g, 0deg));
+}
+.caja video.lado {
+  width: 100cqh;
+  height: 100cqw;
+}
+.barra {
+  position: relative;
+  height: 34px;
+  background: var(--p);
+  border-radius: 8px;
+  margin-top: 10px;
+  cursor: pointer;
+  overflow: hidden;
+}
+.barra i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.barra .marca {
+  width: 4px;
+  margin-left: -2px;
+  background: var(--a);
+}
+.barra .descarte {
+  background: repeating-linear-gradient(45deg, #ff6b6b99 0 6px, #ff6b6b44 6px 12px);
+}
+.barra .posicion {
+  width: 2px;
+  background: var(--t);
+}
+.barra .usado {
+  background: #5cc8ff44;
+}
+kbd {
+  background: #0006;
+  border-radius: 4px;
+  padding: 1px 6px;
+  font: 12px monospace;
+  margin-left: 5px;
+}
+.ok kbd {
+  background: #0003;
+}
+/* ---- Paso 4: montaje ---- */
+.mesa {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 500px;
+  gap: 16px;
+  align-items: start;
+}
+#pantalla {
+  aspect-ratio: 16/9;
+  width: min(100%, calc((100vh - 330px) * 16 / 9));
+  min-width: min(100%, 480px);
+  margin: 0 auto;
+}
+/* Cuando la ventana es estrecha, una columna en vez de dos */
+@media (max-width: 1150px) {
+  .mesa {
+    grid-template-columns: 1fr;
+  }
+}
+/* La vista previa son capas una encima de otra. El z-index mayor queda delante: vídeos 1 y 2, velo
+   de los fundidos 3, título 4. */
+#pantalla .capa {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+#pantalla .capa.on {
+  visibility: visible;
+}
+#pantalla video.llena {
+  object-fit: cover;
+}
+#velo {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+#pantalla canvas {
+  z-index: 4;
+}
+/* Botones agrupados con un título */
+.grupo {
+  border: 1px solid var(--l);
+  border-radius: 9px;
+  padding: 7px 10px 9px;
+  margin: 0;
+  min-width: 0;
+}
+.grupo legend {
+  color: var(--s);
+  font-size: 12.5px;
+  padding: 0 5px;
+}
+.grupo div {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.grupos {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.grupos .grupo {
+  flex: 1 1 auto;
+  padding: 3px 9px 7px;
+}
+.grupos button,
+.grupos select {
+  padding: 5px 10px;
+  font-size: 14px;
+}
+.barra3 {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: stretch;
+  margin-bottom: 10px;
+}
+.barra3 button,
+.barra3 select {
+  padding: 5px 9px;
+  font-size: 14px;
+}
+.barra3 .grupo {
+  padding: 5px 9px 8px;
+}
+.barra3 {
+  gap: 8px;
+  font-size: 14px;
+}
+.ayuda {
+  color: var(--s);
+  font-size: 12.5px;
+  margin: 9px 0 0;
+}
+/* La tira de trozos: sel es el elegido, act el que se está viendo, u la marca de transición y em
+   la estrella */
+#tira {
+  display: flex;
+  overflow-x: auto;
+  gap: 2px;
+  padding: 10px 3px;
+  margin-top: 6px;
+}
+.trozo {
+  position: relative;
+  flex: none;
+  height: 74px;
+  padding: 0;
+  border-radius: 5px;
+  overflow: hidden;
+  background: var(--p2) center/cover;
+  border: 2px solid transparent;
+}
+.trozo.sel {
+  border-color: var(--a);
+}
+.trozo.act {
+  border-color: var(--v);
+}
+.trozo span {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  background: #000a;
+  font-size: 11px;
+  padding: 0 5px;
+}
+.trozo u {
+  position: absolute;
+  left: 1px;
+  top: 1px;
+  text-decoration: none;
+  font-size: 10px;
+  line-height: 1;
+  padding: 3px 4px;
+  border-radius: 4px;
+  background: var(--v);
+  color: #06202c;
+}
+.trozo em {
+  position: absolute;
+  right: 2px;
+  top: 0;
+  font-style: normal;
+  font-size: 13px;
+  color: var(--a);
+  text-shadow: 0 0 3px #000;
+}
+#editor {
+  background: var(--p);
+  border-radius: 10px;
+  padding: 12px 16px;
+  min-height: 98px;
+}
+/* Mensaje que aparece abajo */
+#aviso {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  background: var(--t);
+  color: var(--f);
+  padding: 10px 18px;
+  border-radius: 9px;
+  display: none;
+  z-index: 9;
+}
+.nota {
+  color: var(--s);
+}
+input[type="number"] {
+  font: inherit;
+  width: 80px;
+  color: var(--t);
+  background: var(--p2);
+  border: 1px solid var(--l);
+  border-radius: 8px;
+  padding: 6px;
+}
+/* ---- Paso 3: cabecera ---- */
+.caja canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: none;
+  border-radius: 0;
+  cursor: default;
+  pointer-events: none;
+}
+#pantallaCabecera {
+  aspect-ratio: 16/9;
+}
+.borroso video {
+  filter: blur(2.2cqh) brightness(0.72);
+}
+.nitido video {
+  filter: brightness(0.82);
+}
+.dos.cab {
+  grid-template-columns: 320px 1fr;
+  align-items: start;
+}
+.dos.cab > div {
+  position: sticky;
+  top: 76px;
+}
+#formCabecera > label {
+  display: block;
+  margin-bottom: 12px;
+  color: var(--s);
+  font-size: 13px;
+}
+#formCabecera input:not([type="checkbox"]),
+#formCabecera select {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--t);
+  background: var(--p2);
+  border: 1px solid var(--l);
+  border-radius: 8px;
+  padding: 8px;
+}
+#formCabecera input[type="color"] {
+  height: 38px;
+  padding: 3px;
+}
+#formCabecera .ck {
+  color: var(--t);
+  font-size: 15px;
+}
+#formCabecera textarea {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--t);
+  background: var(--p2);
+  border: 1px solid var(--l);
+  border-radius: 8px;
+  padding: 8px;
+  resize: vertical;
+}
+#emojis,
+#letras {
+  background: var(--p);
+  border: 1px solid var(--l);
+  border-radius: 8px;
+  overflow: auto;
+  margin: -6px 0 14px;
+  padding: 4px;
+}
+#emojis {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+  height: 124px;
+  align-content: start;
+}
+#emojis button {
+  border: 0;
+  background: none;
+  padding: 3px;
+  font-size: 21px;
+}
+#emojis button:hover {
+  background: var(--p2);
+}
+#emojis p {
+  grid-column: 1/-1;
+  color: var(--s);
+  margin: 6px;
+}
+#letras {
+  height: 170px;
+}
+#letras button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: none;
+  padding: 5px 9px;
+  font-size: 19px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#letras button:hover {
+  background: var(--p2);
+}
+#letras button[aria-selected="true"] {
+  background: var(--t);
+  color: var(--f);
+}
+/* ---- Canción desde un enlace y mensajes ---- */
+#desdeYoutube {
+  background: var(--p);
+  border-radius: 10px;
+  padding: 10px 16px;
+  margin-bottom: 14px;
+}
+#desdeYoutube summary {
+  cursor: pointer;
+}
+#desdeYoutube .nota {
+  font-size: 13px;
+  margin: 0;
+}
+#enlaceYoutube {
+  font: inherit;
+  flex: 1 1 340px;
+  max-width: 620px;
+  color: var(--t);
+  background: var(--p2);
+  border: 1px solid var(--l);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+.err {
+  color: var(--r);
+}
+#eligiendo {
+  background: var(--v);
+  color: #06202c;
+  padding: 9px 14px;
+  border-radius: 8px;
+  margin-bottom: 12px;
+}
+progress {
+  width: 200px;
+  accent-color: var(--a);
+}
+@media (max-width: 900px) {
+  .dos {
+    grid-template-columns: 1fr;
+  }
+  #lista {
+    max-height: 230px;
+  }
+}

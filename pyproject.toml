@@ -1,0 +1,30 @@
+# La ficha del proyecto, como el pom.xml de Maven: nombre, versión y dependencias.
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "actionbeat"
+description = "Monta tus vídeos de acción al ritmo de una canción"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["numpy>=1.26"]  # FFmpeg, zenity y yt-dlp son programas aparte: ver README.md
+dynamic = ["version"]  # la versión se lee de actionbeat/__init__.py, para no escribirla dos veces
+
+[project.scripts]
+actionbeat = "actionbeat.__main__:main"  # si se instala, crea el comando "actionbeat"
+
+[tool.hatch.version]
+path = "actionbeat/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["actionbeat"]  # incluye también la página, que está en actionbeat/web
+
+# Ruff revisa el código y le da formato
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E731", "E741", "B023", "B905"]

@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>ActionBeat</title>
+    <link rel="icon" href="/icono.svg" />
+    <link rel="stylesheet" href="/estilos.css" />
+  </head>
+  <body>
+    <!-- La página entera: cuatro pantallas (section), de las que solo se ve una. Aquí están los
+         elementos vacíos; el JavaScript los encuentra por su id y los rellena. -->
+    <header>
+      <h1>ActionBeat</h1>
+      <nav>
+        <button data-p="1">1. Música</button><button data-p="2">2. Clips</button
+        ><button data-p="3">3. Cabecera</button><button data-p="4">4. Montaje</button>
+      </nav>
+      <div id="info"></div>
+      <button id="cerrar">Cerrar programa</button>
+    </header>
+    <main>
+      <!-- Paso 1: música (js/musica.js) -->
+      <section id="paso1">
+        <h2>La canción y sus golpes</h2>
+        <p class="sub">
+          Las rayas naranjas son los cortes del vídeo; las finas, los golpes. Dale a reproducir y
+          mira si el círculo late con la música. Para usar solo una parte, arrastra los tiradores
+          azules de los extremos.
+        </p>
+        <details id="desdeYoutube">
+          <summary></summary>
+          <div class="fila">
+            <input
+              id="enlaceYoutube"
+              type="url"
+              placeholder="Pega aquí el enlace de YouTube"
+              aria-label="Enlace de YouTube"
+            /><button class="ok" id="descargarCancion">Descargar canción</button
+            ><span id="estadoDescarga"></span>
+          </div>
+          <p class="nota">
+            Se guarda como MP3 en la carpeta del proyecto. Úsalo con música que tengas permiso para
+            descargar.
+          </p>
+        </details>
+        <div id="conCancion">
+          <canvas id="onda"></canvas>
+          <div class="fila">
+            <b id="textoParte"></b><button id="empezarAqui">Empezar aquí<kbd>I</kbd></button
+            ><button id="terminarAqui">Terminar aquí<kbd>O</kbd></button>
+            <button id="oirParte">Escuchar esta parte</button
+            ><button id="cancionEntera">Canción entera</button>
+          </div>
+          <div class="fila">
+            <label><input type="checkbox" id="oirGolpes" /> Oír los golpes</label
+            ><span class="nota">Si los cortes no caen donde toca:</span>
+            <button id="cortesAntes">Cortes un golpe antes</button
+            ><button id="cortesDespues">Cortes un golpe después</button>
+            <label
+              >Ajuste fino
+              <input type="number" id="ajusteFino" min="-400" max="400" step="10" /> ms</label
+            >
+          </div>
+          <div class="fila">
+            <button class="ok" id="reproducirCancion">Reproducir</button><span id="golpe"></span
+            ><span id="tiempoCancion"></span>
+            <label
+              >Canción
+              <select id="cancion"></select
+            ></label>
+            <label
+              >Trozos
+              <select class="ritmo">
+                <option value="largos">Largos (unos 8 s)</option>
+                <option value="mixtos">Mezcla de 8 y 4 s</option>
+                <option value="medios">Medios (unos 4 s)</option>
+                <option value="cortos">Cortos (de 4 a 2 s)</option>
+                <option value="muy_cortos">Muy cortos (2 o 1 s)</option>
+              </select></label
+            >
+            <button id="irAClips">Ir a los clips</button>
+          </div>
+        </div>
+        <p id="errorMusica" class="err"></p>
+      </section>
+
+      <!-- Paso 2: clips (js/clips.js) -->
+      <section id="paso2" hidden>
+        <h2>Marca los mejores momentos</h2>
+        <p class="sub">
+          Recorta lo que sobre con I y O, y pulsa M en cada buen momento. Cuantas más marcas juntas,
+          más prioridad tiene esa zona, y sale una sola vez en el vídeo. El programa no juzga la
+          imagen: solo usa tus marcas.
+        </p>
+        <div id="eligiendo" hidden></div>
+        <div class="dos">
+          <div id="lista"></div>
+          <div>
+            <div id="cajaVisor" class="caja"><video id="visor" playsinline></video></div>
+            <div class="barra" id="barraClip"></div>
+            <div class="fila">
+              <button id="reproducirClip">Reproducir<kbd>espacio</kbd></button
+              ><button class="ok" id="marcar">Marcar momento<kbd>M</kbd></button>
+              <button id="recortaInicio">Empieza aquí<kbd>I</kbd></button
+              ><button id="recortaFinal">Termina aquí<kbd>O</kbd></button
+              ><button id="descartarTramo">Descartar desde aquí<kbd>X</kbd></button
+              ><button id="girar">Girar<kbd>R</kbd></button
+              ><button id="descartarClip">Descartar clip entero</button
+              ><button id="quitarRecortes">Quitar recortes</button
+              ><button id="quitarMarca">Borrar la última marca<kbd>Z</kbd></button
+              ><span id="tiempoClip"></span>
+            </div>
+            <p class="sub">
+              Flechas: avanzar o retroceder 2 segundos. Flecha abajo: siguiente clip.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Paso 3: cabecera (js/cabecera.js) -->
+      <section id="paso3" hidden>
+        <h2>La cabecera</h2>
+        <p class="sub">
+          Sale al principio, encima de los primeros segundos del vídeo, y desaparece justo en un
+          golpe de la canción.
+        </p>
+        <div class="dos cab">
+          <form id="formCabecera" onsubmit="return false;">
+            <label class="ck"><input type="checkbox" name="activa" /> Poner cabecera</label>
+            <label
+              >Título (Intro para cambiar de línea)<textarea
+                name="titulo"
+                maxlength="160"
+                rows="2"
+              ></textarea>
+            </label>
+            <label
+              >Emojis<input
+                id="buscaEmoji"
+                type="search"
+                placeholder="Buscar: andorra, montaña, fiesta…"
+            /></label>
+            <div id="emojis"></div>
+            <label
+              >Debajo del título<input
+                name="sub"
+                maxlength="120"
+                placeholder="Opcional: con quién, dónde, fecha"
+            /></label>
+            <label
+              >Diseño<select name="estilo">
+                <option value="centro">Grande y centrado</option>
+                <option value="cine">De cine, entre dos líneas</option>
+                <option value="abajo">Abajo a la izquierda</option>
+              </select></label
+            >
+            <label>Letra<input id="buscaLetra" type="search" placeholder="Buscar letra" /></label>
+            <div id="letras" role="listbox" aria-label="Tipos de letra"></div>
+            <label class="ck"><input type="checkbox" name="negrita" /> Negrita</label>
+            <label
+              >Fondo<select name="fondo">
+                <option value="borroso">Tu vídeo desenfocado</option>
+                <option value="nitido">Tu vídeo nítido</option>
+                <option value="montanas">Dibujo de montañas</option>
+              </select></label
+            >
+            <label>Color del texto<input type="color" name="color" /></label>
+            <label
+              >Duración<select name="segundos">
+                <option value="3">Unos 3 s</option>
+                <option value="5">Unos 5 s</option>
+                <option value="8">Unos 8 s</option>
+              </select></label
+            >
+          </form>
+          <div>
+            <div class="caja" id="pantallaCabecera">
+              <video muted playsinline></video><canvas class="lienzoFondo"></canvas
+              ><canvas class="lienzoTitulo"></canvas>
+            </div>
+            <div class="fila"><button class="ok" id="verCabecera">Ver con música</button></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Paso 4: montaje (js/montaje.js) -->
+      <section id="paso4" hidden>
+        <div class="barra3">
+          <fieldset class="grupo">
+            <legend>Crear</legend>
+            <div>
+              <button class="ok" id="montar">Montar</button><button id="deshacer">Deshacer</button>
+            </div>
+          </fieldset>
+          <fieldset class="grupo">
+            <legend>Trozos</legend>
+            <div>
+              <label
+                >Duración
+                <select class="ritmo">
+                  <option value="largos">Largos (unos 8 s)</option>
+                  <option value="mixtos">Mezcla de 8 y 4 s</option>
+                  <option value="medios">Medios (unos 4 s)</option>
+                  <option value="cortos">Cortos (de 4 a 2 s)</option>
+                  <option value="muy_cortos">Muy cortos (2 o 1 s)</option>
+                </select></label
+              ><label
+                >Orden
+                <select id="orden">
+                  <option value="mezclado">Mezclados</option>
+                  <option value="dia">Como se grabaron</option>
+                </select></label
+              >
+            </div>
+          </fieldset>
+          <fieldset class="grupo">
+            <legend>Transiciones</legend>
+            <div>
+              <select id="estiloTrans" aria-label="Estilo de las transiciones">
+                <option value="ninguna">Ninguna</option>
+                <option value="suaves">Suaves</option>
+                <option value="energia">Con energía</option>
+                <option value="mezcla">Mezcla</option>
+                <option value="negro">Fundido a negro</option>
+                <option value="blanco">Fundido a blanco</option>
+              </select>
+              <select id="cuantasTrans" aria-label="Cuántas transiciones">
+                <option value="pocas">Pocas</option>
+                <option value="bastantes">Bastantes</option>
+                <option value="todas">En todos</option></select
+              ><label
+                >Final
+                <select id="final">
+                  <option value="negro">Fundido a negro</option>
+                  <option value="blanco">Fundido a blanco</option>
+                  <option value="corte">Corte seco</option>
+                </select></label
+              >
+            </div>
+          </fieldset>
+          <fieldset class="grupo">
+            <legend>Vídeo</legend>
+            <div>
+              <button id="reproducir">Reproducir</button
+              ><button id="exportar">Exportar vídeo</button><span id="estadoExport"></span>
+            </div>
+          </fieldset>
+        </div>
+        <p id="resumen" class="sub" style="margin-bottom: 10px; max-width: none"></p>
+        <div class="mesa">
+          <div class="izq">
+            <!-- Dos vídeos que se turnan: mientras uno se ve, el otro carga el trozo siguiente -->
+            <div id="pantalla" class="caja">
+              <div class="capa"><video muted playsinline></video></div>
+              <div class="capa"><video muted playsinline></video></div>
+              <div id="velo"></div>
+              <canvas class="lienzoFondo"></canvas><canvas class="lienzoTitulo"></canvas>
+            </div>
+          </div>
+          <div id="editor"></div>
+        </div>
+        <div id="tira"></div>
+      </section>
+    </main>
+    <!-- La canción, el mensaje de abajo y el código. El orden de los script importa: cada uno usa
+         cosas de los anteriores. -->
+    <audio id="audio" preload="auto"></audio>
+    <div id="aviso" role="status"></div>
+    <script src="/js/base.js"></script>
+    <script src="/js/musica.js"></script>
+    <script src="/js/clips.js"></script>
+    <script src="/js/emojis.js"></script>
+    <script src="/js/cabecera.js"></script>
+    <script src="/js/montaje.js"></script>
+    <script src="/js/inicio.js"></script>
+  </body>
+</html>

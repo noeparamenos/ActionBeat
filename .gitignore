@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.ruff_cache/
+
+# Los proyectos de vídeo no se suben: pesan mucho y pueden ser privados
+.montaje/
+*.mp4
+*.MP4
+*.mp3
+*.wav
